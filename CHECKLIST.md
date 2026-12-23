@@ -12,6 +12,17 @@ Use this for every review in this repo. It's the same method as the no-AI review
 6. **Quality:** naming, duplication, Big-O, resources (files and connections closed), security (SQL injection, `eval`, paths).
 7. **Prove it:** run the code with your edge cases. A bug only counts once you've shown it.
 
+## The 3-pass method (so no bug is skipped)
+
+| Pass | Time (of 40 min) | What to do |
+|---|---|---|
+| 1. Spec | 5 min | Read the prompt, docstring and tests only. Write the expected behaviour and 5–8 edge-case inputs **before** reading the code |
+| 2. Line by line | 15 min | Check every line against the 7 steps above and the traps below. Mark each suspicious line |
+| 3. Run it | 15 min | Run every edge case and every suspicious line. Write input → actual → expected |
+| Final check | 5 min | Go through the trap table once more and tick each row as checked or not relevant |
+
+After finding 2 bugs, assume there are more. No proof, no bug.
+
 ## Python traps to check every time
 
 | Trap | Example | Fix |
