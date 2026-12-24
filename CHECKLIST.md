@@ -38,7 +38,7 @@ After finding 2 bugs, assume there are more. No proof, no bug.
 | 9 | **Security** | `eval`, SQL f-strings, `shell=True`, unchecked paths? |
 | 10 | **Tests** | What do the tests **not** cover? |
 
-## Python traps: examples (the # links to the 10 traps above)
+## Python traps to check every time
 
 | Trap | Example | Fix |
 |---|---|---|
