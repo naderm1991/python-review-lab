@@ -47,7 +47,8 @@ After finding 2 bugs, assume there are more. No proof, no bug.
 | Changing a list while looping over it (#5) | `del items[i]` inside `for i in range(len(items))` skips the next item, then `IndexError`. `items.remove(x)` inside `for x in items` **silently skips** the next item. Test with **two matches next to each other** | **Delete one unique item** (id, SKU): `del` + `break`, and say why it's unique. **Delete several items:** `[x for x in items if x not in to_remove]`. **Same list object needed:** `items[:] = [...]` or loop backwards |
 | Changing a dict or set while looping over it (#5) | `del d[k]` inside `for k in d` → `RuntimeError: dictionary changed size during iteration` | `for k in list(d):` or `{k: v for k, v in d.items() if ...}` |
 | Wrong name in a comprehension (#5) | `[x for u in users if ...]` → `NameError`, or if `x` exists, the same `x` repeated (`[[], []]`, both one object) | The value before `for` must use the loop name: `[u for u in users if ...]` |
-| `/` always returns a float (#3) | `7 / 2 == 3.5`, `10 / 5 == 2.0` | `//` for whole numbers, `round()` for money |
+| `/` always returns a float (#3) | `7 / 2 == 3.5`, `10 / 5 == 2.0`, `1999 * 10 / 100 == 199.9` (cents become a float) | `//` for whole numbers (rounds **down**; `-7 // 2 == -4`). Money: int cents + a stated rounding rule, e.g. half up `(amount * pct + 50) // 100`, or `Decimal(...).quantize(..., ROUND_HALF_UP)` |
+| `round()` rounds halves to **even** (#3) | `round(2.5) == 2`, `round(2.675, 2) == 2.67` (float can't store 2.675 exactly) | Check which rounding the spec wants. Use `Decimal` + `ROUND_HALF_UP` for money; never store money as float |
 | `strip()` takes a **set of characters** (#3, #6) | `"mass".strip("ms") == "a"` | `removesuffix("ms")` (3.9+) |
 | A line read from a file keeps its `\n` (#2) | `"\n"` is truthy, so `if not line` misses blank lines | `if not line.strip()` |
 | File not closed (#7) | `f = open(p)` with no `close()` | `with open(p) as f:` |
