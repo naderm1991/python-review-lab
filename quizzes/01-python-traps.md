@@ -18,44 +18,48 @@ def add_tag(tag, tags=[]):
 #1
 **What goes wrong (input, actual result, expected result):**
 
-when passing different variables the seconde one has the inputs from the first 
-one
+When different calls don't pass a list, the second call also has the tags from the first call, because the default list is created once and shared.
 
---
-example:
+Example input:
 
+```python
 results = add_tag("#test1")
-add_tag("#test1_0",results)
+add_tag("#test1_0", results)
 print(results)
 results2 = add_tag("#test2")
 print(results2)
+```
 
----
-expected results
+Expected `results2`:
 
-# results2 = ["#test2"]
+```python
+["#test2"]
+```
 
----
-actual results:
+Actual `results2` (checked by running the buggy code):
 
-# results2 = ["#test1","#test2"]
+```python
+["#test1", "#test1_0", "#test2"]
+```
 
 **Fixed code:**
 
-def add_tag(tag, tags = None):
-    if tags is None:    
-        tags = []   
+```python
+def add_tag(tag, tags=None):
+    if tags is None:
+        tags = []
     tags.append(tag)
     return tags
-results = add_tag("#test1")
-add_tag("#test1_0",results)
-print(results)
-results2 = add_tag("#test2")
-print(results2)
+```
 
+Test of the fix:
 
 ```python
-
+results = add_tag("#test1")
+add_tag("#test1_0", results)
+print(results)    # ['#test1', '#test1_0']
+results2 = add_tag("#test2")
+print(results2)   # ['#test2']
 ```
 
 ---
