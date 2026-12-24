@@ -65,22 +65,22 @@ After finding 2 bugs, assume there are more. No proof, no bug.
 
 | `x` (the value) | `bool(x)` | `if x:` / `if bool(x):` runs? | `not x` / `not bool(x)` | `if not x:` runs? | `x is None` |
 |---|---|---|---|---|---|
-| `0` | False | No | True | Yes | False |
-| `0.0` | False | No | True | Yes | False |
-| `5` | True | Yes | False | No | False |
-| `None` | False | No | True | Yes | **True** |
-| `False` | False | No | True | Yes | False |
-| `True` | True | Yes | False | No | False |
-| `""` (empty string) | False | No | True | Yes | False |
-| `"hello"` | True | Yes | False | No | False |
-| `"0"` (a string, not a number) | True | Yes | False | No | False |
-| `" "` (a space) | True | Yes | False | No | False |
-| `"\n"` (a newline) | True | Yes | False | No | False |
-| `[]` (empty list) | False | No | True | Yes | False |
-| `[0]` (a list with one item) | True | Yes | False | No | False |
-| `{}` (empty dict) | False | No | True | Yes | False |
+| `0` | False | False | True | True | False |
+| `0.0` | False | False | True | True | False |
+| `5` | True | True | False | False | False |
+| `None` | False | False | True | True | **True** |
+| `False` | False | False | True | True | False |
+| `True` | True | True | False | False | False |
+| `""` (empty string) | False | False | True | True | False |
+| `"hello"` | True | True | False | False | False |
+| `"0"` (a string, not a number) | True | True | False | False | False |
+| `" "` (a space) | True | True | False | False | False |
+| `"\n"` (a newline) | True | True | False | False | False |
+| `[]` (empty list) | False | False | True | True | False |
+| `[0]` (a list with one item) | True | True | False | False | False |
+| `{}` (empty dict) | False | False | True | True | False |
 
-How to use it in a review. When you see `if not x:`, look at the column "`if not x:` runs?" and ask whether any of those values could be valid data. If 0 or `""` is a real value in that place, the code is wrong, and `if x is None:` is the fix. You can check any value yourself by typing `bool(value)` in `python3`.
+How to use it in a review. When you see `if not x:`, look at the column "`if not x:` runs?" (True means the block runs) and ask whether any of those values could be valid data. If 0 or `""` is a real value in that place, the code is wrong, and `if x is None:` is the fix. You can check any value yourself by typing `bool(value)` in `python3`.
 
 ## Review answer template
 
