@@ -59,6 +59,29 @@ After finding 2 bugs, assume there are more. No proof, no bug.
 | `if not x:` treats 0 and empty values as "missing" (#3) | `if not x:` is True for every falsy value, not only `None`. The falsy values are `False`, `None`, `0`, `0.0`, `""`, `[]`, `{}`, `set()` and `()`. So when 0 is a valid value, for example a 0% discount, `if not pct:` wrongly treats it as "not given". Also note that `"0"`, `" "`, `"\n"` and `[0]` are truthy (PHP treats `"0"` as falsy) | Use `if pct is None:` when only `None` should mean "not given" |
 | Catching everything (#4) | `except:` or `except Exception: pass` hides bugs | Catch the specific error, log it |
 
+## Truthiness table: what `if` sees
+
+`if x:` doesn't return anything. It runs its block when `bool(x)` is True, so `if x:` behaves exactly like `if bool(x):`. In the same way, `if not x:` behaves exactly like `if not bool(x):`. Only `x is None` checks for `None` alone.
+
+| `x` (the value) | `bool(x)` | `if x:` / `if bool(x):` runs? | `not x` / `not bool(x)` | `if not x:` runs? | `x is None` |
+|---|---|---|---|---|---|
+| `0` | False | No | True | Yes | False |
+| `0.0` | False | No | True | Yes | False |
+| `5` | True | Yes | False | No | False |
+| `None` | False | No | True | Yes | **True** |
+| `False` | False | No | True | Yes | False |
+| `True` | True | Yes | False | No | False |
+| `""` (empty string) | False | No | True | Yes | False |
+| `"hello"` | True | Yes | False | No | False |
+| `"0"` (a string, not a number) | True | Yes | False | No | False |
+| `" "` (a space) | True | Yes | False | No | False |
+| `"\n"` (a newline) | True | Yes | False | No | False |
+| `[]` (empty list) | False | No | True | Yes | False |
+| `[0]` (a list with one item) | True | Yes | False | No | False |
+| `{}` (empty dict) | False | No | True | Yes | False |
+
+How to use it in a review. When you see `if not x:`, look at the column "`if not x:` runs?" and ask whether any of those values could be valid data. If 0 or `""` is a real value in that place, the code is wrong, and `if x is None:` is the fix. You can check any value yourself by typing `bool(value)` in `python3`.
+
 ## Review answer template
 
 ```
