@@ -17,26 +17,41 @@ Use this for every review in this repo. It's the same method as the no-AI review
 | Pass | Time (of 40 min) | What to do |
 |---|---|---|
 | 1. Spec | 5 min | Read the prompt, docstring and tests only. Write the expected behaviour and 5–8 edge-case inputs **before** reading the code |
-| 2. Line by line | 15 min | Check every line against the 7 steps above and the traps below. Mark each suspicious line |
+| 2. Line by line | 15 min | Check every line against the **10 traps** below. Mark each suspicious line |
 | 3. Run it | 15 min | Run every edge case and every suspicious line. Write input → actual → expected |
 | Final check | 5 min | Go through the trap table once more and tick each row as checked or not relevant |
 
 After finding 2 bugs, assume there are more. No proof, no bug.
 
-## Python traps to check every time
+## The 10 traps (check every line against these in pass 2)
+
+| # | Trap | Question to ask |
+|---|---|---|
+| 1 | **Data** | Is something shared or changed by mistake? (mutable default, aliasing, changing the caller's input) |
+| 2 | **Boundaries** | `<` vs `<=`, off-by-one, `range` end, empty input, a single item? |
+| 3 | **Types** | `/` gives a float, `None` reaching arithmetic, str vs int, tuple vs list? |
+| 4 | **Control flow** | Missing `return`, `break`/`continue` misplaced, exception swallowed? |
+| 5 | **Loops** | Changing what you loop over, generator used twice, wrong loop variable? |
+| 6 | **Spec** | Does it match **every sentence** of the prompt or docstring (order, format, errors)? |
+| 7 | **Resources** | Files/connections closed? Whole file read into memory? |
+| 8 | **Speed** | Hidden O(n²), like `x in list` inside a loop? |
+| 9 | **Security** | `eval`, SQL f-strings, `shell=True`, unchecked paths? |
+| 10 | **Tests** | What do the tests **not** cover? |
+
+## Python traps: examples (the # links to the 10 traps above)
 
 | Trap | Example | Fix |
 |---|---|---|
-| Mutable default argument | `def f(x=[])` shares one list across calls | `def f(x=None): x = [] if x is None else x` |
-| Lists are shared, not copied | `b = a`, then `b.append(1)` changes `a` too | `b = list(a)` or `copy.deepcopy(a)` |
-| Changing a list while looping over it | `del items[i]` inside `for i in range(len(items))` | Build a new list, or `break` after deleting |
-| `/` always returns a float | `7 / 2 == 3.5`, `10 / 5 == 2.0` | `//` for whole numbers, `round()` for money |
-| `strip()` takes a **set of characters** | `"mass".strip("ms") == "a"` | `removesuffix("ms")` (3.9+) |
-| A line read from a file keeps its `\n` | `"\n"` is truthy, so `if not line` misses blank lines | `if not line.strip()` |
-| File not closed | `f = open(p)` with no `close()` | `with open(p) as f:` |
-| Late binding in lambdas | `[lambda: i for i in range(3)]` all return 2 | `lambda i=i: i` |
-| `is` vs `==` | `x is 1000` can be False | `is` only for `None`, `True`, `False` |
-| Catching everything | `except:` or `except Exception: pass` hides bugs | Catch the specific error, log it |
+| Mutable default argument (#1) | `def f(x=[])` shares one list across calls | `def f(x=None): x = [] if x is None else x` |
+| Lists are shared, not copied (#1) | `b = a`, then `b.append(1)` changes `a` too | `b = list(a)` or `copy.deepcopy(a)` |
+| Changing a list while looping over it (#5) | `del items[i]` inside `for i in range(len(items))` | Build a new list, or `break` after deleting |
+| `/` always returns a float (#3) | `7 / 2 == 3.5`, `10 / 5 == 2.0` | `//` for whole numbers, `round()` for money |
+| `strip()` takes a **set of characters** (#3, #6) | `"mass".strip("ms") == "a"` | `removesuffix("ms")` (3.9+) |
+| A line read from a file keeps its `\n` (#2) | `"\n"` is truthy, so `if not line` misses blank lines | `if not line.strip()` |
+| File not closed (#7) | `f = open(p)` with no `close()` | `with open(p) as f:` |
+| Late binding in lambdas (#5) | `[lambda: i for i in range(3)]` all return 2 | `lambda i=i: i` |
+| `is` vs `==` (#3) | `x is 1000` can be False | `is` only for `None`, `True`, `False` |
+| Catching everything (#4) | `except:` or `except Exception: pass` hides bugs | Catch the specific error, log it |
 
 ## Review answer template
 
