@@ -99,10 +99,3 @@ Missing tests: <cases the tests should cover>.
 ```
 
 A good review is **specific** (line, input, actual vs expected), **proved** (you ran it) and **short**.
-
-
-new_list = []                    # ⑤ the brackets: start a new empty list
-for u in users:                  # ① ② loop over the current users
-if u not in inactive:        # ③ the filter
-new_list.append(u)       # ④ what to keep
-users = new_list                 # ⑤ point the name at the new list
