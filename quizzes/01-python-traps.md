@@ -15,9 +15,44 @@ def add_tag(tag, tags=[]):
 
 **Trap number:**
 
+#1
 **What goes wrong (input, actual result, expected result):**
 
+when passing different variables the seconde one has the inputs from the first 
+one
+
+--
+example:
+
+results = add_tag("#test1")
+add_tag("#test1_0",results)
+print(results)
+results2 = add_tag("#test2")
+print(results2)
+
+---
+expected results
+
+# results2 = ["#test2"]
+
+---
+actual results:
+
+# results2 = ["#test1","#test2"]
+
 **Fixed code:**
+
+def add_tag(tag, tags = None):
+    if tags is None:    
+        tags = []   
+    tags.append(tag)
+    return tags
+results = add_tag("#test1")
+add_tag("#test1_0",results)
+print(results)
+results2 = add_tag("#test2")
+print(results2)
+
 
 ```python
 
@@ -111,7 +146,7 @@ if user_id == 42:
 
 | # | Trap correct? | Fix correct? | Note |
 |---|---|---|---|
-| 1 | | | |
+| 1 | ✅ #1 | ✅ | Good input, expected and actual structure. One detail was off: the actual `results2` is `['#test1', '#test1_0', '#test2']`, because `results` is the shared default list too. Run the buggy code before writing "actual" |
 | 2 | | | |
 | 3 | | | |
 | 4 | | | |
