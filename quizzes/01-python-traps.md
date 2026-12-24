@@ -1,6 +1,6 @@
 # Quiz 01: Python traps
 
-**Date:** 24 Dec 2026 · **Rules:** no running the code and no AI. Use the [checklist](../CHECKLIST.md) only after you've answered.
+**Date:** 24 Dec 2026 · **Rules:** no running the code and no AI. You may look at the "10 traps" table in the [checklist](../CHECKLIST.md) for the numbers, but not the "Python traps to check every time" examples, because they contain the answers.
 For each snippet, write the trap number (1 to 10 from the checklist), what goes wrong with a concrete input, and the fixed code.
 
 ---
