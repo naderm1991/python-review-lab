@@ -44,7 +44,9 @@ After finding 2 bugs, assume there are more. No proof, no bug.
 |---|---|---|
 | Mutable default argument (#1) | `def f(x=[])` shares one list across calls | `def f(x=None): x = [] if x is None else x` |
 | Lists are shared, not copied (#1) | `b = a`, then `b.append(1)` changes `a` too | `b = list(a)` or `copy.deepcopy(a)` |
-| Changing a list while looping over it (#5) | `del items[i]` inside `for i in range(len(items))` | Build a new list, or `break` after deleting |
+| Changing a list while looping over it (#5) | `del items[i]` inside `for i in range(len(items))` skips the next item, then `IndexError`. `items.remove(x)` inside `for x in items` **silently skips** the next item. Test with **two matches next to each other** | **Delete one unique item** (id, SKU): `del` + `break`, and say why it's unique. **Delete several items:** `[x for x in items if x not in to_remove]`. **Same list object needed:** `items[:] = [...]` or loop backwards |
+| Changing a dict or set while looping over it (#5) | `del d[k]` inside `for k in d` → `RuntimeError: dictionary changed size during iteration` | `for k in list(d):` or `{k: v for k, v in d.items() if ...}` |
+| Wrong name in a comprehension (#5) | `[x for u in users if ...]` → `NameError`, or if `x` exists, the same `x` repeated (`[[], []]`, both one object) | The value before `for` must use the loop name: `[u for u in users if ...]` |
 | `/` always returns a float (#3) | `7 / 2 == 3.5`, `10 / 5 == 2.0` | `//` for whole numbers, `round()` for money |
 | `strip()` takes a **set of characters** (#3, #6) | `"mass".strip("ms") == "a"` | `removesuffix("ms")` (3.9+) |
 | A line read from a file keeps its `\n` (#2) | `"\n"` is truthy, so `if not line` misses blank lines | `if not line.strip()` |
@@ -70,3 +72,10 @@ Missing tests: <cases the tests should cover>.
 ```
 
 A good review is **specific** (line, input, actual vs expected), **proved** (you ran it) and **short**.
+
+
+new_list = []                    # ⑤ the brackets: start a new empty list
+for u in users:                  # ① ② loop over the current users
+if u not in inactive:        # ③ the filter
+new_list.append(u)       # ④ what to keep
+users = new_list                 # ⑤ point the name at the new list
